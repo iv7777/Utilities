@@ -1,0 +1,102 @@
+{
+    "name": "ThinkScript Dark",
+    "variables": {},
+    "globals": {
+        "background": "#1e1e2e",
+        "foreground": "#cdd6f4",
+        "caret": "#f5e0dc",
+        "selection": "#45475a",
+        "line_highlight": "#313244"
+    },
+    "rules": [
+        {
+            "name": "Comment",
+            "scope": "comment.thinkscript",
+            "foreground": "#6c7086",
+            "font_style": "italic"
+        },
+        {
+            "name": "String",
+            "scope": "string.thinkscript",
+            "foreground": "#a6e3a1"
+        },
+        {
+            "name": "Number",
+            "scope": "constant.numeric.thinkscript",
+            "foreground": "#fab387"
+        },
+        {
+            "name": "Boolean",
+            "scope": "constant.language.boolean.thinkscript",
+            "foreground": "#fab387"
+        },
+        {
+            "name": "Declaration Keyword",
+            "scope": "keyword.declaration.thinkscript",
+            "foreground": "#cba6f7",
+            "font_style": "bold"
+        },
+        {
+            "name": "Storage Modifier",
+            "scope": "storage.modifier.thinkscript",
+            "foreground": "#f38ba8"
+        },
+        {
+            "name": "Control Keyword",
+            "scope": "keyword.control.thinkscript",
+            "foreground": "#cba6f7"
+        },
+        {
+            "name": "Operator",
+            "scope": "keyword.operator.thinkscript",
+            "foreground": "#89dceb"
+        },
+        {
+            "name": "Price Types",
+            "scope": "variable.language.price.thinkscript",
+            "foreground": "#f9e2af",
+            "font_style": "bold"
+        },
+        {
+            "name": "Built-in Functions",
+            "scope": "support.function.thinkscript",
+            "foreground": "#89b4fa"
+        },
+        {
+            "name": "Plot Property Methods",
+            "scope": "support.function.plot-property.thinkscript",
+            "foreground": "#74c7ec"
+        },
+        {
+            "name": "Class Names",
+            "scope": "support.class.thinkscript",
+            "foreground": "#f9e2af"
+        },
+        {
+            "name": "Color Constants",
+            "scope": "constant.language.color.thinkscript",
+            "foreground": "#f5c2e7"
+        },
+        {
+            "name": "Enum Constants",
+            "scope": "constant.language.thinkscript",
+            "foreground": "#fab387"
+        },
+        {
+            "name": "Aggregation Period",
+            "scope": "constant.language.aggregation.thinkscript",
+            "foreground": "#94e2d5"
+        },
+        {
+            "name": "Painting Strategy",
+            "scope": "constant.language.painting.thinkscript",
+            "foreground": "#94e2d5"
+        },
+        {
+            "name": "Order Type",
+            "scope": "constant.language.order.thinkscript",
+            "foreground": "#f38ba8",
+            "font_style": "bold"
+        }
+    ]
+}

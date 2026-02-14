@@ -1,0 +1,108 @@
+# ============================================================
+# Example ThinkScript Study: Custom MACD with Signals
+# This file demonstrates syntax highlighting coverage
+# ============================================================
+
+declare lower;
+
+# ── Inputs ──────────────────────────────────────────────────
+input fastLength = 12;
+input slowLength = 26;
+input signalLength = 9;
+input averageType = AverageType.EXPONENTIAL;
+input showLabels = yes;
+input alertOn = no;
+
+/* 
+   Multi-line block comment:
+   This study plots a custom MACD with histogram coloring
+   and optional alert triggers.
+*/
+
+// Define the MACD components
+def fastMA = ExpAverage(close, fastLength);
+def slowMA = ExpAverage(close, slowLength);
+def macdValue = fastMA - slowMA;
+def signalLine = ExpAverage(macdValue, signalLength);
+
+plot MACD = macdValue;
+plot Signal = signalLine;
+plot Histogram = macdValue - signalLine;
+plot ZeroLine = 0;
+
+# ── Styling ─────────────────────────────────────────────────
+MACD.SetDefaultColor(Color.CYAN);
+MACD.SetLineWeight(2);
+Signal.SetDefaultColor(Color.YELLOW);
+Signal.SetStyle(Curve.SHORT_DASH);
+ZeroLine.SetDefaultColor(Color.GRAY);
+ZeroLine.SetStyle(Curve.LONG_DASH);
+
+Histogram.SetPaintingStrategy(PaintingStrategy.HISTOGRAM);
+Histogram.AssignValueColor(
+    if Histogram > 0 and Histogram > Histogram[1] then Color.GREEN
+    else if Histogram > 0 then Color.DARK_GREEN
+    else if Histogram < 0 and Histogram < Histogram[1] then Color.RED
+    else Color.DARK_RED
+);
+
+# ── Custom Colors ───────────────────────────────────────────
+DefineGlobalColor("BullSignal", CreateColor(0, 255, 128));
+DefineGlobalColor("BearSignal", CreateColor(255, 80, 80));
+
+# ── Crossover Detection ────────────────────────────────────
+def bullCross = MACD crosses above Signal;
+def bearCross = MACD crosses below Signal;
+
+# ── Labels ──────────────────────────────────────────────────
+AddLabel(showLabels,
+    "MACD: " + Round(macdValue, 2),
+    if macdValue > 0 then Color.GREEN else Color.RED
+);
+
+AddLabel(showLabels and bullCross, "BULLISH CROSS", Color.GREEN);
+AddLabel(showLabels and bearCross, "BEARISH CROSS", Color.RED);
+
+# ── Chart Bubbles ───────────────────────────────────────────
+AddChartBubble(bullCross, low, "BUY", Color.GREEN, no);
+AddChartBubble(bearCross, high, "SELL", Color.RED, yes);
+
+# ── Alerts ──────────────────────────────────────────────────
+Alert(alertOn and bullCross, "MACD Bullish Crossover", Alert.BAR, Sound.Chimes);
+Alert(alertOn and bearCross, "MACD Bearish Crossover", Alert.BAR, Sound.Bell);
+
+# ── Fold example (cumulative sum) ───────────────────────────
+def lookback = 10;
+def cumVolume = fold i = 0 to lookback with v = 0 do v + GetValue(volume, i);
+
+# ── Multi-timeframe reference ──────────────────────────────
+def dailyClose = close(period = AggregationPeriod.DAY);
+def weeklyHigh = high(period = AggregationPeriod.WEEK);
+
+# ── Rec (recursive) variable ───────────────────────────────
+rec runningHigh = if BarNumber() == 1 then high
+                  else Max(high, runningHigh[1]);
+
+# ── Date/Time functions ────────────────────────────────────
+def isMarketOpen = SecondsFromTime(0930) >= 0 and SecondsTillTime(1600) >= 0;
+def today = GetYYYYMMDD();
+def dayOfWeek = GetDayOfWeek(today);
+
+# ── Strategy orders ────────────────────────────────────────
+AddOrder(OrderType.BUY_AUTO, bullCross, close, 100, Color.GREEN, Color.GREEN);
+AddOrder(OrderType.SELL_AUTO, bearCross, close, 100, Color.RED, Color.RED);
+
+# ── Conditional coloring of price bars ─────────────────────
+AssignPriceColor(
+    if macdValue > 0 and signalLine > 0 then Color.GREEN
+    else if macdValue < 0 and signalLine < 0 then Color.RED
+    else Color.GRAY
+);
+
+# ── Cloud between plots ────────────────────────────────────
+AddCloud(MACD, Signal, Color.GREEN, Color.RED);
+
+# ── NaN handling ────────────────────────────────────────────
+def safeValue = if IsNaN(close) then Double.NaN else close;
+plot CleanData = if !IsNaN(safeValue) then safeValue else Double.NaN;
+CleanData.SetDefaultColor(Color.WHITE);

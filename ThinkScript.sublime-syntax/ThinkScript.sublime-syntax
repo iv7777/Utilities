@@ -1,0 +1,221 @@
+%YAML 1.2
+---
+# ThinkScript Syntax Highlighting for Sublime Text
+# ThinkOrSwim (TOS) ThinkScript Language
+# Version: 1.0.0
+name: ThinkScript
+scope: source.thinkscript
+file_extensions:
+  - ts
+  - thinkscript
+
+contexts:
+  main:
+    - include: comments
+    - include: strings
+    - include: numbers
+    - include: constants
+    - include: declaration-keywords
+    - include: control-keywords
+    - include: aggregation-periods
+    - include: built-in-functions
+    - include: price-types
+    - include: plot-functions
+    - include: enums-and-constants
+    - include: operators
+    - include: punctuation
+
+  # ── Comments ──────────────────────────────────────────────
+  comments:
+    # Single-line comment
+    - match: '#'
+      scope: punctuation.definition.comment.thinkscript
+      push:
+        - meta_scope: comment.line.number-sign.thinkscript
+        - match: $\n?
+          pop: true
+    # Block comment
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.thinkscript
+      push:
+        - meta_scope: comment.block.thinkscript
+        - match: '\*/'
+          scope: punctuation.definition.comment.end.thinkscript
+          pop: true
+    # Double-slash comment (also supported)
+    - match: '//'
+      scope: punctuation.definition.comment.thinkscript
+      push:
+        - meta_scope: comment.line.double-slash.thinkscript
+        - match: $\n?
+          pop: true
+
+  # ── Strings ───────────────────────────────────────────────
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.thinkscript
+      push:
+        - meta_scope: string.quoted.double.thinkscript
+        - match: '"'
+          scope: punctuation.definition.string.end.thinkscript
+          pop: true
+    - match: "'"
+      scope: punctuation.definition.string.begin.thinkscript
+      push:
+        - meta_scope: string.quoted.single.thinkscript
+        - match: "'"
+          scope: punctuation.definition.string.end.thinkscript
+          pop: true
+
+  # ── Numbers ───────────────────────────────────────────────
+  numbers:
+    - match: '\b(\d+\.?\d*)\b'
+      scope: constant.numeric.thinkscript
+
+  # ── Declaration Keywords ──────────────────────────────────
+  declaration-keywords:
+    - match: '\b(?i)(declare)\s+(lower|upper|once|weak_volume_ok|all_for_one|hide_on_daily|hide_on_intraday|on_volume|real_size|zerobase)\b'
+      captures:
+        1: keyword.declaration.thinkscript
+        2: storage.modifier.thinkscript
+    - match: '\b(?i)(input|def|plot|rec|profile)\b'
+      scope: keyword.declaration.thinkscript
+    - match: '\b(?i)(declare)\b'
+      scope: keyword.declaration.thinkscript
+
+  # ── Control Keywords ──────────────────────────────────────
+  control-keywords:
+    - match: '\b(?i)(if|then|else|and|or|not|to|do|while|for|fold|with|default|between|crosses|above|below|within|bars|ago|is|from)\b'
+      scope: keyword.control.thinkscript
+
+  # ── Aggregation Periods ───────────────────────────────────
+  aggregation-periods:
+    - match: '\b(?i)(AggregationPeriod)\s*\.\s*(MIN|TWO_MIN|THREE_MIN|FOUR_MIN|FIVE_MIN|TEN_MIN|FIFTEEN_MIN|TWENTY_MIN|THIRTY_MIN|HOUR|TWO_HOURS|FOUR_HOURS|DAY|TWO_DAYS|THREE_DAYS|FOUR_DAYS|WEEK|MONTH|OPT_EXP|QUARTER|YEAR)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.aggregation.thinkscript
+
+  # ── Price Types / Fundamental Data ────────────────────────
+  price-types:
+    - match: '\b(?i)(open|high|low|close|hl2|hlc3|ohlc4|volume|imp_volatility|open_interest|vwap)\b'
+      scope: variable.language.price.thinkscript
+    - match: '\b(?i)(FundamentalType)\s*\.\s*\w+\b'
+      scope: support.constant.fundamental.thinkscript
+
+  # ── Plot Functions and Properties ─────────────────────────
+  plot-functions:
+    # Plot property methods
+    - match: '(?<=\.)\b(?i)(SetDefaultColor|SetPaintingStrategy|SetLineWeight|SetStyle|SetHiding|Hide|Show|AssignValueColor|SetChartType|EnableApproximation|HideBubble|HideTitle|AssignNormGradientColor|AssignPriceColor)\b'
+      scope: support.function.plot-property.thinkscript
+    # Color constants
+    - match: '\b(?i)(Color)\s*\.\s*(BLACK|BLUE|CURRENT|CYAN|DARK_GRAY|DARK_GREEN|DARK_ORANGE|DARK_RED|DOWNTICK|GRAY|GREEN|LIGHT_GRAY|LIGHT_GREEN|LIGHT_ORANGE|LIGHT_RED|LIME|MAGENTA|ORANGE|PINK|PLUM|RED|UPTICK|VIOLET|WHITE|YELLOW)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.color.thinkscript
+    # CreateColor function
+    - match: '\b(?i)(CreateColor)\b'
+      scope: support.function.color.thinkscript
+    # GlobalColor
+    - match: '\b(?i)(GlobalColor|DefineGlobalColor)\b'
+      scope: support.function.color.thinkscript
+    # Painting strategies
+    - match: '\b(?i)(PaintingStrategy)\s*\.\s*(ARROW_DOWN|ARROW_UP|BOOLEAN_ARROW_DOWN|BOOLEAN_ARROW_UP|BOOLEAN_POINTS|BOOLEAN_WEDGE_DOWN|BOOLEAN_WEDGE_UP|DASHES|HISTOGRAM|HORIZONTAL|LINE|LINE_VS_POINTS|LINE_VS_SQUARES|LINE_VS_TRIANGLES|POINTS|SQUARED_HISTOGRAM|SQUARES|TRIANGLES|VALUES_ABOVE|VALUES_BELOW|WEIGHTED_CLOSE)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.painting.thinkscript
+    # Curve styles
+    - match: '\b(?i)(Curve)\s*\.\s*(FIRM|SHORT_DASH|MEDIUM_DASH|LONG_DASH|POINTS)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.curve.thinkscript
+    # Chart types
+    - match: '\b(?i)(ChartType)\s*\.\s*(BAR|CANDLE|CANDLE_TREND|HEIKIN_ASHI|LINE|AREA)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.charttype.thinkscript
+
+  # ── Built-in Functions ────────────────────────────────────
+  built-in-functions:
+    # Math functions
+    - match: '\b(?i)(AbsValue|ACos|ASin|ATan|Ceil|Cos|Exp|Floor|IsInfinite|IsNaN|lg|Log|Max|Min|Power|Random|Round|RoundDown|RoundUp|Sign|Sin|Sqrt|Tan|TotalSum|Sum|Crosses|IsAscending|IsDescending)\b'
+      scope: support.function.math.thinkscript
+    # Statistical functions
+    - match: '\b(?i)(Average|ExpAverage|WMA|WildersAverage|StDev|Highest|HighestAll|Lowest|LowestAll|Median|MidBodyVal|BodyHeight|Inertia|InertiaAll|LinDev|CompoundValue|GetValue)\b'
+      scope: support.function.statistical.thinkscript
+    # Technical study functions
+    - match: '\b(?i)(SimpleMovingAvg|ExpMovingAvg|MovingAverage|MovAvgExponential|MovAvgWeighted|MovAvgAdaptive|BollingerBands|RSI|Stochastic|StochasticFull|MACD|MACDHistogram|ADX|DMI|CCI|ATR|TrueRange|WilliamsAD|MoneyFlow|MoneyFlowIndex|OBV|AccumDist|ChaikinOsc|IchimokuCloud|PivotPoints|WoodiesPivot|FibonacciRetracement)\b'
+      scope: support.function.study.thinkscript
+    # Date/Time functions
+    - match: '\b(?i)(GetTime|GetLastTime|GetDay|GetLastDay|GetWeek|GetLastWeek|GetMonth|GetLastMonth|GetYear|GetLastYear|GetYYYYMMDD|GetDayOfWeek|GetDayOfMonth|SecondsFromTime|SecondsTillTime|CountTradingDays|DaysFromDate|DaysTillDate|RegularTradingStart|RegularTradingEnd|AfterHours|GetAggregationPeriod)\b'
+      scope: support.function.datetime.thinkscript
+    # Bar/Reference functions
+    - match: '\b(?i)(BarNumber|CurrentBar|IsFirstBar|IsLastBar|HasContractChangeEvent|GetSymbol|GetSymbolPart|GetUnderlyingSymbol|GetStrike|GetATMStrike|GetExpirationDate|GetNextExpirationDate|IsPut|IsCall|HasCloseByExpiration)\b'
+      scope: support.function.bar.thinkscript
+    # Condition/Logic functions
+    - match: '\b(?i)(Between|If|CompoundValue|GetValue|Highest|HighestAll|Lowest|LowestAll|InertiaAll|IsNaN|IsInfinite|Yes|No)\b'
+      scope: support.function.logic.thinkscript
+    # String/Label functions
+    - match: '\b(?i)(AddLabel|AddChartBubble|AddCloud|AddVerticalLine|AddOrder|Alert|Concat|AsPrice|AsPercent|AsDollars|AsText)\b'
+      scope: support.function.label.thinkscript
+    # Fundamental / Option data
+    - match: '\b(?i)(Fundamental|close|open|high|low|volume|GetMarketMakerMove|Delta|Gamma|Theta|Vega|Rho|SeriesVolatility|GetInterestRate|GetDividend)\b'
+      scope: support.function.fundamental.thinkscript
+    # Order/Strategy functions
+    - match: '\b(?i)(AddOrder|OrderType)\s*\.\s*(BUY_AUTO|BUY_TO_CLOSE|BUY_TO_OPEN|SELL_AUTO|SELL_TO_CLOSE|SELL_TO_OPEN)\b'
+      captures:
+        1: support.function.order.thinkscript
+        2: constant.language.order.thinkscript
+
+  # ── Enum / Named Constants ────────────────────────────────
+  enums-and-constants:
+    - match: '\b(?i)(Double)\s*\.\s*(NaN|NEGATIVE_INFINITY|POSITIVE_INFINITY)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.double.thinkscript
+    - match: '\b(?i)(yes|no|true|false)\b'
+      scope: constant.language.boolean.thinkscript
+    - match: '\b(?i)(Alert)\s*\.\s*(BAR|ONCE|TICK)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.alert.thinkscript
+    - match: '\b(?i)(Sound)\s*\.\s*(Bell|Chimes|Ding|NoSound|Ring)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.sound.thinkscript
+    # MovingAverageType enum
+    - match: '\b(?i)(AverageType)\s*\.\s*(SIMPLE|EXPONENTIAL|WEIGHTED|WILDERS|HULL)\b'
+      captures:
+        1: support.class.thinkscript
+        2: constant.language.avgtype.thinkscript
+
+  # ── Operators ─────────────────────────────────────────────
+  operators:
+    - match: '(==|!=|<>|<=|>=|<|>)'
+      scope: keyword.operator.comparison.thinkscript
+    - match: '(\+|-|\*|/|%)'
+      scope: keyword.operator.arithmetic.thinkscript
+    - match: '='
+      scope: keyword.operator.assignment.thinkscript
+    - match: '\b(?i)(and|or|not)\b'
+      scope: keyword.operator.logical.thinkscript
+
+  # ── Punctuation ───────────────────────────────────────────
+  punctuation:
+    - match: '\('
+      scope: punctuation.section.parens.begin.thinkscript
+    - match: '\)'
+      scope: punctuation.section.parens.end.thinkscript
+    - match: '\['
+      scope: punctuation.section.brackets.begin.thinkscript
+    - match: '\]'
+      scope: punctuation.section.brackets.end.thinkscript
+    - match: '\{'
+      scope: punctuation.section.braces.begin.thinkscript
+    - match: '\}'
+      scope: punctuation.section.braces.end.thinkscript
+    - match: ';'
+      scope: punctuation.terminator.thinkscript
+    - match: ','
+      scope: punctuation.separator.thinkscript
+    - match: '\.'
+      scope: punctuation.accessor.thinkscript
